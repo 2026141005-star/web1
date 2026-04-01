@@ -1,0 +1,109 @@
+import React, { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+
+const questions = [
+  {
+    q: "데이트 계획은 누가 세우는 편인가요?",
+    a: ["내가 주도한다", "상대와 함께 정한다", "상대가 해주길 바란다"],
+  },
+  {
+    q: "연애에서 가장 중요한 것은?",
+    a: ["설렘", "안정감", "자유"],
+  },
+  {
+    q: "연락 빈도는 어느 정도가 좋나요?",
+    a: ["자주 해야 한다", "적당히", "필요할 때만"],
+  },
+  {
+    q: "갈등이 생겼을 때 당신은?",
+    a: ["바로 해결하려 한다", "시간을 두고 생각한다", "피하려 한다"],
+  },
+  {
+    q: "이상적인 데이트는?",
+    a: ["활동적인 야외 데이트", "편안한 카페 데이트", "각자 시간 보내기"],
+  },
+];
+
+const results = {
+  A: {
+    title: "주도형 연애 스타일",
+    desc: "연애를 리드하며 적극적으로 표현하는 스타일입니다.",
+    match: "따뜻하게 받아주는 안정형 스타일",
+  },
+  B: {
+    title: "균형형 연애 스타일",
+    desc: "서로 배려하며 균형을 맞추는 안정적인 연애를 선호합니다.",
+    match: "비슷한 균형형 또는 소통이 좋은 스타일",
+  },
+  C: {
+    title: "자유형 연애 스타일",
+    desc: "개인의 공간과 자유를 중요하게 생각하는 스타일입니다.",
+    match: "간섭하지 않고 존중해주는 스타일",
+  },
+};
+
+export default function LoveStyleApp() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+
+  const handleAnswer = (index) => {
+    const updated = [...answers, index];
+    setAnswers(updated);
+    setStep(step + 1);
+  };
+
+  const getResult = () => {
+    const counts = [0, 0, 0];
+    answers.forEach((a) => counts[a]++);
+    const maxIndex = counts.indexOf(Math.max(...counts));
+    return ["A", "B", "C"][maxIndex];
+  };
+
+  if (step >= questions.length) {
+    const resultKey = getResult();
+    const result = results[resultKey];
+
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-pink-50">
+        <Card className="p-6 max-w-md rounded-2xl shadow-xl">
+          <CardContent>
+            <h2 className="text-2xl font-bold mb-4">{result.title}</h2>
+            <p className="mb-2">{result.desc}</p>
+            <p className="font-semibold">궁합 추천: {result.match}</p>
+            <Button className="mt-4" onClick={() => {
+              setStep(0);
+              setAnswers([]);
+            }}>다시하기</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-pink-100">
+      <motion.div
+        key={step}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <Card className="p-6 max-w-md rounded-2xl shadow-xl">
+          <CardContent>
+            <h2 className="text-xl font-bold mb-4">
+              Q{step + 1}. {questions[step].q}
+            </h2>
+            <div className="flex flex-col gap-2">
+              {questions[step].a.map((choice, i) => (
+                <Button key={i} onClick={() => handleAnswer(i)}>
+                  {choice}
+                </Button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </div>
+  );
+}
